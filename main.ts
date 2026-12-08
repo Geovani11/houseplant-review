@@ -11,7 +11,8 @@
 // occasional guilt flood, the overwatering that follows a long drought.
 // Watering, light and neglect are all in the line, nothing is explained,
 // and the guilt flood lands last as the punch. Verified: 110 characters
-// (112 bytes), inside the 1-199 gate; two runs yield byte-identical entry.txt.
+// (112 bytes — the em dash is 3 bytes in UTF-8), inside the 1-199 gate;
+// two runs yield byte-identical entry.txt.
 //
 // Gate: /output/entry.txt must be UTF-8 text of 1 to 199 characters, not
 // only white space. Node 22, standard library only.
@@ -35,7 +36,10 @@ function validate(text: string): void {
   if (text.length < 1 || text.length > 199) {
     throw new Error(`the review is ${text.length} characters, it must be 1-199`);
   }
-  if (new TextEncoder().encode(text).length === 0) {
+  // A real UTF-8 round-trip check: a lone surrogate (not valid UTF-8)
+  // would come back as U+FFFD on decode, so the string must survive
+  // the encode/decode round trip unchanged.
+  if (Buffer.from(text, "utf8").toString("utf8") !== text) {
     throw new Error("the review must be valid UTF-8");
   }
 }
